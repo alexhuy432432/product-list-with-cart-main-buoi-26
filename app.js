@@ -1,0 +1,184 @@
+const products = [
+  {
+    image: {
+      thumbnail: "./assets/images/image-waffle-thumbnail.jpg",
+      mobile: "./assets/images/image-waffle-mobile.jpg",
+      tablet: "./assets/images/image-waffle-tablet.jpg",
+      desktop: "./assets/images/image-waffle-desktop.jpg",
+    },
+    id: 1,
+    name: "Waffle with Berries",
+    category: "Waffle",
+    price: 6.5,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-creme-brulee-thumbnail.jpg",
+      mobile: "./assets/images/image-creme-brulee-mobile.jpg",
+      tablet: "./assets/images/image-creme-brulee-tablet.jpg",
+      desktop: "./assets/images/image-creme-brulee-desktop.jpg",
+    },
+    id: 2,
+    name: "Vanilla Bean Crème Brûlée",
+    category: "Crème Brûlée",
+    price: 7.0,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-macaron-thumbnail.jpg",
+      mobile: "./assets/images/image-macaron-mobile.jpg",
+      tablet: "./assets/images/image-macaron-tablet.jpg",
+      desktop: "./assets/images/image-macaron-desktop.jpg",
+    },
+    id: 3,
+    name: "Macaron Mix of Five",
+    category: "Macaron",
+    price: 8.0,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-tiramisu-thumbnail.jpg",
+      mobile: "./assets/images/image-tiramisu-mobile.jpg",
+      tablet: "./assets/images/image-tiramisu-tablet.jpg",
+      desktop: "./assets/images/image-tiramisu-desktop.jpg",
+    },
+    id: 4,
+    name: "Classic Tiramisu",
+    category: "Tiramisu",
+    price: 5.5,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-baklava-thumbnail.jpg",
+      mobile: "./assets/images/image-baklava-mobile.jpg",
+      tablet: "./assets/images/image-baklava-tablet.jpg",
+      desktop: "./assets/images/image-baklava-desktop.jpg",
+    },
+    id: 5,
+    name: "Pistachio Baklava",
+    category: "Baklava",
+    price: 4.0,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-meringue-thumbnail.jpg",
+      mobile: "./assets/images/image-meringue-mobile.jpg",
+      tablet: "./assets/images/image-meringue-tablet.jpg",
+      desktop: "./assets/images/image-meringue-desktop.jpg",
+    },
+    id: 6,
+    name: "Lemon Meringue Pie",
+    category: "Pie",
+    price: 5.0,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-cake-thumbnail.jpg",
+      mobile: "./assets/images/image-cake-mobile.jpg",
+      tablet: "./assets/images/image-cake-tablet.jpg",
+      desktop: "./assets/images/image-cake-desktop.jpg",
+    },
+    id: 7,
+    name: "Red Velvet Cake",
+    category: "Cake",
+    price: 4.5,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-brownie-thumbnail.jpg",
+      mobile: "./assets/images/image-brownie-mobile.jpg",
+      tablet: "./assets/images/image-brownie-tablet.jpg",
+      desktop: "./assets/images/image-brownie-desktop.jpg",
+    },
+    id: 8,
+    name: "Salted Caramel Brownie",
+    category: "Brownie",
+    price: 4.5,
+  },
+  {
+    image: {
+      thumbnail: "./assets/images/image-panna-cotta-thumbnail.jpg",
+      mobile: "./assets/images/image-panna-cotta-mobile.jpg",
+      tablet: "./assets/images/image-panna-cotta-tablet.jpg",
+      desktop: "./assets/images/image-panna-cotta-desktop.jpg",
+    },
+    id: 9,
+    name: "Vanilla Panna Cotta",
+    category: "Panna Cotta",
+    price: 6.5,
+  },
+];
+
+const cart = [];
+
+function renderProducts() {
+  const list = document.getElementById("product-list");
+  list.innerHTML = products
+    .map(
+      (p) => `<div class="col-md-6 col-xl-4">
+  <div class="product-card p-3 shadow-sm rounded-4">
+    <img src="${p.image.desktop}" class="product-img rounded-4 mb-3" />
+    <h6 class="fw-bold">${p.name}</h6>
+    <p class="text-primary fw-semibold">$${p.price.toFixed(2)}</p>
+    <button class="btn btn-outline-primary w-100 rounded-4" onclick="addToCart(${
+      p.id
+    })">Add to Cart</button>
+  </div>
+</div>`
+    )
+    .join("");
+}
+renderProducts(products);
+function addToCart(id) {
+  if (!cart[id]) {
+    cart[id] = 1;
+  } else {
+    cart[id]++;
+  }
+  updateCart();
+}
+function removeItem(id) {
+  delete cart[id];
+  updateCart();
+}
+function updateCart() {
+  const container = document.getElementById("cart-items"); // hiển thị danh sách sản xuất trong giỏ hàng
+  const cartCount = document.getElementById("cart-count"); // số lượng sản phẩm tổng
+  const totalField = document.getElementById("order-total"); // tổng tiền
+
+  let total = 0;
+  let html = "";
+  let count = 0;
+
+  for (const id in cart) {
+    const p = products.find((x) => x.id == id);
+    const qty = cart[id];
+    const t = qty * p.price;
+    total += t;
+    count += qty;
+
+    html += `<div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <strong>${p.name}</strong><br />
+        <small>${qty}x • $${p.price.toFixed(2)}</small>
+      </div>
+      <span class="fw-semibold">$${t.toFixed(2)}</span>
+      <button class="btn btn-sm btn-danger rounded-circle ms-2" onclick="removeItem(${id})">×</button>
+    </div>`;
+  }
+  container.innerHTML = html;
+  cartCount.textContent = count;
+  totalField.textContent = `$${total.toFixed(2)}`;
+}
+document.getElementById("confirm-order").addEventListener("click", () => {
+  if (cart.length === 0) {
+    alert("Giỏ hàng đang trống!");
+    return;
+  }
+
+  alert("Order thành công! 🎉");
+
+  // Xóa giỏ hàng sau khi order
+  cart.length = 0;
+  updateCart();
+});
