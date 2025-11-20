@@ -115,14 +115,24 @@ function renderProducts() {
   const list = document.getElementById("product-list");
   list.innerHTML = products
     .map(
-      (p) => `<div class="col-md-6 col-xl-4">
-  <div class="product-card p-3 shadow-sm rounded-4">
-    <img src="${p.image.desktop}" class="product-img rounded-4 mb-3" />
-    <h6 class="fw-bold">${p.name}</h6>
-    <p class="text-primary fw-semibold">$${p.price.toFixed(2)}</p>
-    <button class="btn btn-outline-primary w-100 rounded-4" onclick="addToCart(${
-      p.id
-    })">Add to Cart</button>
+      (p) => `
+<div class="col-md-6 col-xl-4">
+  <div class="product-card position-relative">
+
+    <div class="img-wrapper position-relative">
+      <img src="${p.image.desktop}" class="product-img rounded-4 mb-3" />
+      <button class="add-to-cart-btn" onclick="addToCart(${p.id})">
+        <img src="/assets/images/icon-add-to-cart.svg" />
+        Add to Cart
+      </button>
+    </div>
+
+    <div class="mt-2 d-flex flex-column gap-1">
+      <span class="product-category">${p.category}</span>
+      <h6 class="fw-bold m-0">${p.name}</h6>
+      <p class="fw-semibold product-price">$${p.price.toFixed(2)}</p>
+    </div>
+
   </div>
 </div>`
     )
@@ -142,10 +152,13 @@ function removeItem(id) {
   updateCart();
 }
 function updateCart() {
-  const container = document.getElementById("cart-items"); // hiển thị danh sách sản xuất trong giỏ hàng
+  const container = document.getElementById("cart-items"); // hiển thị danh sách sản phẳm trong giỏ hàng
   const cartCount = document.getElementById("cart-count"); // số lượng sản phẩm tổng
   const totalField = document.getElementById("order-total"); // tổng tiền
-
+  const emptyCart = document.getElementById("emptyCart"); // lấy thể div empty cart để ẳn đi
+  const totalAndConfirm = document.getElementById("totalAndConfirm");
+  const confirmOrderButton = document.getElementById("confirm-order");
+  const toastMetion = document.getElementById("toast-metion");
   let total = 0;
   let html = "";
   let count = 0;
@@ -163,13 +176,39 @@ function updateCart() {
         <small>${qty}x • $${p.price.toFixed(2)}</small>
       </div>
       <span class="fw-semibold">$${t.toFixed(2)}</span>
-      <button class="btn btn-sm btn-danger rounded-circle ms-2" onclick="removeItem(${id})">×</button>
+      <button class="btn btn-sm btn-danger rounded-circle d-flex justify-content-center align-items-center" 
+      style="width:20px;height:20px" 
+      onclick="removeItem(${id})">×</button>
     </div>`;
   }
   container.innerHTML = html;
   cartCount.textContent = count;
   totalField.textContent = `$${total.toFixed(2)}`;
+
+  if (count > 0) {
+    emptyCart.classList.add("d-none");
+    totalAndConfirm.classList.remove("d-none");
+    confirmOrderButton.classList.remove("d-none");
+    toastMetion.classList.add("d-block");
+    toastMetion.classList.add("mp-3");
+    toastMetion.classList.add("tex-center");
+    toastMetion.classList.add("p-3");
+    toastMetion.classList.add("rounded-3");
+    toastMetion.style.backgroundColor = "hsl(13, 31%, 94%)";
+    toastMetion.innerHTML = `
+    <div class="d-flex justify-content-center align-content-center gap-2">
+    <img src="/assets/images/icon-carbon-neutral.svg" style="width:20px"/> 
+    <span class="m-o" style="font-size:14px"> This is a carbon-neutral</b> delivery</span>
+    </div>
+    `;
+  } else {
+    emptyCart.classList.remove("d-none");
+    totalAndConfirm.classList.add("d-none");
+    confirmOrderButton.classList.add("d-none");
+    toastMetion.classList.add("d-none");
+  }
 }
+
 document.getElementById("confirm-order").addEventListener("click", () => {
   if (cart.length === 0) {
     alert("Giỏ hàng đang trống!");
