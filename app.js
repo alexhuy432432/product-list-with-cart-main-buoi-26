@@ -214,10 +214,51 @@ document.getElementById("confirm-order").addEventListener("click", () => {
     alert("Giỏ hàng đang trống!");
     return;
   }
+  showOrderModal();
+});
 
-  alert("Order thành công! 🎉");
+// hàm show modal order
+function showOrderModal() {
+  const modal = document.getElementById("order-modal");
+  const modalItems = document.getElementById("modal-cart-items");
+  const modalTotal = document.getElementById("modal-order-total");
+  let total = 0;
+  let html = "";
 
-  // Xóa giỏ hàng sau khi order
+  for (const id in cart) {
+    const p = products.find((x) => x.id == id);
+    const qty = cart[id];
+    const t = qty * p.price; //tổng của 1 sản phẩm
+    total += t; // tổng của toàn bộ sản phẩm
+
+    html += `
+    <div class="d-flex justify-content-between align-items-center mb-3 border-botton pb-3">
+    <div class=" d-flex gap-3 align-items-center"
+    <img src="${p.image.thumbnail}" class="modal-item-thumbnail">
+    <div style="flex: 1; min-width:0"> 
+    <span class="fw-bold text-truncate">${p.name} </span>
+    </div>
+<span class="fw-bold" style="color:hsl(14, 86%, 42%)">${qty}x</span>
+<span class="text-muted ms-2" style="color: hsl(7, 20%, 60%)"> $${p.price.toFixed(
+      2
+    )}x </span> 
+     </div>
+  </div>
+</div>
+<span class="fw-bold">$${t.toFixed(2)}</span>
+      </div>
+      `;
+  }
+  modalItems.innerHTML = html;
+  modalTotal.textContent = `$${total.toFixed(2)}`;
+  modal.classList.remove("d-none");
+}
+document.getElementById("start-new-order").addEventListener("click", () => {
   cart.length = 0;
+  for (const key in cart) {
+    delete cart[key];
+  }
   updateCart();
+  // ẩn modal đi
+  document.getElementById("order-modal").classList.add("d-none");
 });
